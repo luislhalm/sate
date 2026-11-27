@@ -349,7 +349,7 @@
 /* =========================================================================
    CONFIGURACIÓN — revisar/ajustar estos valores antes de desplegar
    ========================================================================= */
-const APP_VERSION = "1.13";
+const APP_VERSION = "1.14";
 
 const CONFIG = {
   clientId: "b82973ee-356a-4e73-b366-50d192267164",
@@ -366,9 +366,9 @@ const CONFIG = {
   masterLibrary: "Datos",
   masterFileName: "Herramienta SATE.xlsx",
   masterSheetEntrada: "Entrada Plantilla",
-  masterSheetTarifa: "Tarifa SATE - 2025",
-  masterTarifaRange: "B4:G105", // Código, Descripción, Longitud nombre, Tipo, Unidad, Precio
-  masterTablePrecios: "Tabla1", // en la pestaña "Tarifa SATE - 2025"
+  masterSheetTarifa: "Tarifa SATE 2026",
+  masterTarifaRange: "B4:F121", // Código, Descripción, Ref Proveedor, Tipo, Precio Venta
+  masterTablePrecios: "Tarifa", // en la pestaña "Tarifa SATE 2026"
 
   // Biblioteca "Documentos compartidos": carpeta por usuario (email tal cual) / SATE
   docsLibrary: "Documentos",
@@ -648,6 +648,7 @@ async function loadMasterData(){
 
     // Catálogo completo de la tarifa (Código/Descripción/Precio), para poder
     // buscar y añadir artículos manuales al presupuesto.
+    // Rango B:F -> B=Código, C=Descripción, D=Ref Proveedor, E=Tipo, F=Precio Venta
     const tarifaRange = await readRange(CONFIG.masterSheetTarifa, CONFIG.masterTarifaRange, sessionId);
     TARIFA_CATALOG = tarifaRange.values
       .filter(row => row[0] !== "" && row[0] !== null)
@@ -655,7 +656,7 @@ async function loadMasterData(){
         codigo: typeof row[0] === "number" ? String(row[0]).padStart(6, "0") : String(row[0]),
         descripcion: String(row[1] || "").replace(/\n/g, " ").trim(),
         tipo: String(row[3] || "").replace(/\n/g, " ").trim(),
-        precio: Number(row[5]) || 0
+        precio: Number(row[4]) || 0
       }));
 
     // Tablas de rendimiento (para las explicaciones dinámicas de cálculo)
